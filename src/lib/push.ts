@@ -14,7 +14,15 @@ function ensureInitialized(): boolean {
 export async function sendPush(token: string, title: string, body: string, link: string): Promise<void> {
   if (!ensureInitialized()) return
   try {
-    await getMessaging().send({ token, notification: { title, body }, data: { link } })
+    await getMessaging().send({
+  token,
+  notification: { title, body },
+  data: { link },
+  android: {
+    priority: 'high',
+    notification: { channelId: 'default', priority: 'max' },
+  },
+})
   } catch (error) {
     console.error('push send failed', error)
   }
