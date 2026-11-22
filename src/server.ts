@@ -441,12 +441,18 @@ async function main() {
     if (!unit) return reply.code(404).send({ code: 'unit_not_found', message: 'الوحدة غير موجودة' })
 
     const dbUser = await prisma.user.findUnique({ where: { id: auth.sub } })
+    let ownsUnit = false
+    if (auth.role === 'operator') {
+      const link = await prisma.unit.findFirst({ where: { id: unitId, operators: { some: { id: auth.sub } } } })
+      ownsUnit = Boolean(link)
+    }
     const canManage =
+      ownsUnit ||
       (auth.role === 'supervisor' && dbUser?.departmentId === unit.departmentId) ||
       auth.role === 'production_manager' ||
       auth.role === 'factory_manager'
-    if (!canManage) return reply.code(403).send({ code: 'forbidden', message: 'هذا الإجراء لمشرف القسم فقط' })
-
+    if (!canManage) return reply.code(403).send({ code: 'forbidden', message: 'لا تملك صلاحية على هذه الوحدة' })
+      
     const nowMs = Date.now()
     const { start: dayStart, end: dayEnd } = dayBoundsMs(sudanDayKey(nowMs))
     const events = await prisma.unitEvent.findMany({

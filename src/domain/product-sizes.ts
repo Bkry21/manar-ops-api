@@ -15,6 +15,12 @@ const SIZES_BY_DEPARTMENT: Record<string, ProductSize[]> = {
   biscuit: [
     { id: 'carton', label: 'كرتونة', unit: 'carton' },
   ],
+    juice: [
+    { id: 'carton-strawberry', label: 'كرتونة فراولة', unit: 'carton' },
+    { id: 'carton-mango', label: 'كرتونة مانجو', unit: 'carton' },
+    { id: 'carton-orange', label: 'كرتونة برتقال', unit: 'carton' },
+    { id: 'carton-pineapple', label: 'كرتونة أناناس', unit: 'carton' },
+  ],
 }
 
 export function sizesForDepartment(departmentId: string): ProductSize[] {
