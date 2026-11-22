@@ -4,7 +4,7 @@ import { currentSettings } from './settings-cache'
 const HOUR_MS = 60 * 60 * 1000
 const SUDAN_OFFSET_MS = 2 * HOUR_MS
 
-export type UnitStatus = 'not_started' | 'running' | 'stopped' | 'fault'
+export type UnitStatus = 'not_started' | 'running' | 'stopped' | 'fault' | 'stood_down'
 type Bounds = { start: number; end: number }
 type Tracker = {
   status: UnitStatus
@@ -57,6 +57,10 @@ function applyEvent(tracker: Tracker, event: { type: string; at: number }, bound
       const closed = closeInterval(tracker, event.at, bounds)
       return { ...closed, status: closed.firstStartAt === null ? 'not_started' : 'running' }
     }
+        case 'stood_down':
+      return { ...closeInterval(tracker, event.at, bounds), status: 'stood_down', intervalStart: null }
+    case 'reactivated':
+      return { ...tracker, status: tracker.firstStartAt === null ? 'not_started' : 'stopped', intervalStart: event.at }
     default:
       return tracker
   }
@@ -134,7 +138,7 @@ export function computeUnitStateOnDay(
   events: PrismaUnitEvent[],
   day: string,
   nowMs: number,
-): { firstStartAt: number | null; lateMs: number | null; downtimeMs: number } {
+): { firstStartAt: number | null; lateMs: number | null; downtimeMs: number; status: UnitStatus } {
   const bounds = shiftBoundsForDay(day)
   let tracker: Tracker = { status: 'not_started', firstStartAt: null, intervalStart: null, downtimeMs: 0 }
   for (const event of events) tracker = applyEvent(tracker, { type: event.type, at: event.at.getTime() }, bounds)
@@ -144,6 +148,7 @@ export function computeUnitStateOnDay(
     tracker.intervalStart !== null ? Math.max(0, asOfMs - Math.max(tracker.intervalStart, bounds.start)) : 0
 
   return {
+    status: tracker.status,
     firstStartAt: tracker.firstStartAt,
     lateMs: tracker.firstStartAt === null ? null : Math.max(0, tracker.firstStartAt - bounds.start),
     downtimeMs: tracker.downtimeMs + openDowntime,

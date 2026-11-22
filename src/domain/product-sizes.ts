@@ -12,6 +12,9 @@ const SIZES_BY_DEPARTMENT: Record<string, ProductSize[]> = {
     { id: 'carton-half', label: 'كرتونة نصف كيلو', unit: 'carton' },
     { id: 'carton-quarter', label: 'كرتونة ربع كيلو', unit: 'carton' },
   ],
+  biscuit: [
+    { id: 'carton', label: 'كرتونة', unit: 'carton' },
+  ],
 }
 
 export function sizesForDepartment(departmentId: string): ProductSize[] {

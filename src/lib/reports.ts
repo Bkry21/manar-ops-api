@@ -99,7 +99,8 @@ export async function buildOperationsReport(month: string, from: string, to: str
         const shiftEnd = shiftBoundsForDay(day).end
         // اليوم الجاري بشيفت لم ينتهِ ولم تبدأ فيه الوحدة بعد: لا يُحسب
         if (state.firstStartAt === null && nowMs < shiftEnd) continue
-
+        // الوحدة محددة "غير مطلوبة اليوم" ولسه ما رجعت متاحة: ما تدخل في التقرير خالص
+        if (state.status === 'stood_down') continue
         perDay.push({
           startMinutes:
             state.firstStartAt === null

@@ -1009,14 +1009,19 @@ async function main() {
     return targetsDto(department.id, nowMs)
   })
 
-    app.get('/admin/users', async (request, reply) => {
+  app.get('/admin/users', async (request, reply) => {
     const auth = (await request.jwtVerify().catch(() => null)) as { sub: string; role: string } | null
     if (!auth) return reply.code(401).send({ code: 'unauthorized', message: 'الرجاء تسجيل الدخول' })
     if (!managementRoles.includes(auth.role)) {
       return reply.code(403).send({ code: 'forbidden', message: 'لوحة الإدارة للمدراء فقط' })
     }
 
-    const users = await prisma.user.findMany({ include: { units: true }, orderBy: { createdAt: 'asc' } })
+    const { departmentId } = request.query as { departmentId?: string }
+    const users = await prisma.user.findMany({
+      where: departmentId ? { departmentId } : undefined,
+      include: { units: true },
+      orderBy: { createdAt: 'asc' },
+    })
     return users.map(toAdminUser)
   })
 
@@ -1156,13 +1161,17 @@ async function main() {
       return reply.code(403).send({ code: 'forbidden', message: 'لوحة الإدارة للمدراء فقط' })
     }
 
-    const units = await prisma.unit.findMany({ include: { operators: true }, orderBy: { createdAt: 'asc' } })
+    const { departmentId } = request.query as { departmentId?: string }
+    const units = await prisma.unit.findMany({
+      where: departmentId ? { departmentId } : undefined,
+      include: { operators: true },
+      orderBy: { createdAt: 'asc' },
+    })
     return units.map((unit) => {
       const operator = unit.operators.find((item) => item.role === 'operator') ?? null
       return toAdminUnit(unit, operator)
     })
   })
-
     app.post('/admin/units', async (request, reply) => {
     const auth = (await request.jwtVerify().catch(() => null)) as { sub: string; role: string } | null
     if (!auth) return reply.code(401).send({ code: 'unauthorized', message: 'الرجاء تسجيل الدخول' })
