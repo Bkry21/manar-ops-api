@@ -1,5 +1,5 @@
-export type UnitStatus = 'not_started' | 'running' | 'stopped' | 'fault'
-export type UnitEventType = 'start' | 'stop' | 'resume' | 'fault_reported' | 'fault_resolved'
+export type UnitStatus = 'not_started' | 'running' | 'stopped' | 'fault' | 'stood_down'
+export type UnitEventType = 'start' | 'stop' | 'resume' | 'fault_reported' | 'fault_resolved' | 'stood_down' | 'reactivated'
 
 // أحداث يوم واحد مرتبة تصاعديًا، وكلها قبل لحظة الحساب
 export type DomainEvent = {
@@ -58,9 +58,12 @@ function applyEvent(tracker: Tracker, event: DomainEvent, bounds: Bounds): Track
       return { ...tracker, status: 'fault', intervalStart: tracker.intervalStart ?? event.at }
     case 'fault_resolved': {
       const closed = closeInterval(tracker, event.at, bounds)
-      // عطل قبل أول تشغيل: بعد إصلاحه تعود الوحدة "لم تبدأ" وتحتاج صورة
       return { ...closed, status: tracker.firstStartAt === null ? 'not_started' : 'running' }
     }
+    case 'stood_down':
+      return { ...closeInterval(tracker, event.at, bounds), status: 'stood_down', intervalStart: null }
+    case 'reactivated':
+      return { ...tracker, status: tracker.firstStartAt === null ? 'not_started' : 'stopped', intervalStart: event.at }
   }
 }
 

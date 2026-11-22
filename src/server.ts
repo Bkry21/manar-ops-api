@@ -27,7 +27,7 @@ import {
   toAdminUnit,
   toAdminUser,
 } from './lib/admin'
-import { buildSegments, computeDayState, shiftBounds, sudanDayBounds } from './lib/unit-state'
+import { buildUnitDayResponse, buildUnitOverviewForDay } from './lib/unit-day-response'
 import {
   catalog as notificationCatalog,
   runEscalations,
@@ -202,7 +202,7 @@ async function main() {
     return serializeUser(user.id)
   })
 
-    app.get('/units/today', async (request, reply) => {
+  app.get('/units/today', async (request, reply) => {
     const auth = (await request.jwtVerify().catch(() => null)) as { sub: string; role: string } | null
     if (!auth) return reply.code(401).send({ code: 'unauthorized', message: 'الرجاء تسجيل الدخول' })
 
@@ -218,26 +218,21 @@ async function main() {
         : await prisma.unit.findMany()
 
     const nowMs = Date.now()
-    const { dayStart, dayEnd } = sudanDayBounds(nowMs)
+    const today = sudanDayKey(nowMs)
 
     const result = await Promise.all(
       units.map(async (unit) => {
+        const { start, end } = dayBoundsMs(today)
         const events = await prisma.unitEvent.findMany({
-          where: { unitId: unit.id, at: { gte: new Date(dayStart), lt: new Date(dayEnd) } },
+          where: { unitId: unit.id, at: { gte: new Date(start), lt: new Date(end) } },
           orderBy: { at: 'asc' },
         })
-        const startEvent = events.find((event) => event.type === 'start')
-        return {
-          ...computeDayState(unit, events, startEvent?.startPhotoUrl ?? null, nowMs),
-          departmentId: unit.departmentId,
-          segments: buildSegments(events, shiftBounds(nowMs), nowMs),
-        }
+        return buildUnitOverviewForDay(unit, events, today, unit.departmentId, nowMs)
       }),
     )
 
     return result
   })
-
 
   app.get('/units/:unitId/today', async (request, reply) => {
     const auth = (await request.jwtVerify().catch(() => null)) as { sub: string; role: string } | null
@@ -255,17 +250,16 @@ async function main() {
     }
 
     const nowMs = Date.now()
-    const { dayStart, dayEnd } = sudanDayBounds(nowMs)
+    const { start, end } = dayBoundsMs(sudanDayKey(nowMs))
     const events = await prisma.unitEvent.findMany({
-      where: { unitId, at: { gte: new Date(dayStart), lt: new Date(dayEnd) } },
+      where: { unitId, at: { gte: new Date(start), lt: new Date(end) } },
       orderBy: { at: 'asc' },
     })
-    const startEvent = events.find((event) => event.type === 'start')
 
-    return computeDayState(unit, events, startEvent?.startPhotoUrl ?? null, nowMs)
+    return buildUnitDayResponse(unit, events, nowMs)
   })
 
-    app.get('/units/:unitId/day/:day', async (request, reply) => {
+  app.get('/units/:unitId/day/:day', async (request, reply) => {
     const auth = (await request.jwtVerify().catch(() => null)) as { sub: string; role: string } | null
     if (!auth) return reply.code(401).send({ code: 'unauthorized', message: 'الرجاء تسجيل الدخول' })
 
@@ -287,15 +281,8 @@ async function main() {
       where: { unitId, at: { gte: new Date(start), lt: new Date(end) } },
       orderBy: { at: 'asc' },
     })
-    const startEvent = events.find((event) => event.type === 'start')
-    const nowMs = Date.now()
-    const boundsAnchor = day === sudanDayKey(nowMs) ? nowMs : start
 
-    return {
-      ...computeDayState(unit, events, startEvent?.startPhotoUrl ?? null, boundsAnchor),
-      departmentId: unit.departmentId,
-      segments: buildSegments(events, shiftBounds(boundsAnchor), boundsAnchor),
-    }
+    return buildUnitOverviewForDay(unit, events, day, unit.departmentId, Date.now())
   })
 
   app.post('/units/:unitId/start', async (request, reply) => {
@@ -303,20 +290,22 @@ async function main() {
     if (!auth) return reply.code(401).send({ code: 'unauthorized', message: 'الرجاء تسجيل الدخول' })
 
     const { unitId } = request.params as { unitId: string }
-       const authz = await authorizeUnit(auth, unitId, true)
+    const authz = await authorizeUnit(auth, unitId, true)
     if (!authz.ok) return reply.code(authz.status).send({ code: authz.code, message: authz.message })
 
     const nowMs = Date.now()
-    const { dayStart, dayEnd } = sudanDayBounds(nowMs)
+    const { start: dayStart, end: dayEnd } = dayBoundsMs(sudanDayKey(nowMs))
     const events = await prisma.unitEvent.findMany({
       where: { unitId, at: { gte: new Date(dayStart), lt: new Date(dayEnd) } },
       orderBy: { at: 'asc' },
     })
-    const startEvent = events.find((event) => event.type === 'start')
-    const { status } = computeDayState(authz.unit, events, startEvent?.startPhotoUrl ?? null, nowMs)
+    const { status } = buildUnitDayResponse(authz.unit, events, nowMs)
 
     if (status === 'running') return reply.code(409).send({ code: 'already_running', message: 'الوحدة تعمل بالفعل' })
     if (status === 'fault') return reply.code(409).send({ code: 'fault_open', message: 'يوجد عطل مفتوح على الوحدة' })
+    if (status === 'stood_down') {
+      return reply.code(409).send({ code: 'stood_down', message: 'الوحدة محددة كغير مطلوبة اليوم' })
+    }
 
     if (status === 'stopped') {
       await prisma.unitEvent.create({ data: { unitId, type: 'resume', at: new Date(nowMs) } })
@@ -334,8 +323,7 @@ async function main() {
       where: { unitId, at: { gte: new Date(dayStart), lt: new Date(dayEnd) } },
       orderBy: { at: 'asc' },
     })
-    const freshStart = freshEvents.find((event) => event.type === 'start')
-    return computeDayState(authz.unit, freshEvents, freshStart?.startPhotoUrl ?? null, nowMs)
+    return buildUnitDayResponse(authz.unit, freshEvents, nowMs)
   })
 
   app.post('/units/:unitId/stop', async (request, reply) => {
@@ -343,17 +331,16 @@ async function main() {
     if (!auth) return reply.code(401).send({ code: 'unauthorized', message: 'الرجاء تسجيل الدخول' })
 
     const { unitId } = request.params as { unitId: string }
-       const authz = await authorizeUnit(auth, unitId, true)
+    const authz = await authorizeUnit(auth, unitId, true)
     if (!authz.ok) return reply.code(authz.status).send({ code: authz.code, message: authz.message })
 
     const nowMs = Date.now()
-    const { dayStart, dayEnd } = sudanDayBounds(nowMs)
+    const { start: dayStart, end: dayEnd } = dayBoundsMs(sudanDayKey(nowMs))
     const events = await prisma.unitEvent.findMany({
       where: { unitId, at: { gte: new Date(dayStart), lt: new Date(dayEnd) } },
       orderBy: { at: 'asc' },
     })
-    const startEvent = events.find((event) => event.type === 'start')
-    const { status } = computeDayState(authz.unit, events, startEvent?.startPhotoUrl ?? null, nowMs)
+    const { status } = buildUnitDayResponse(authz.unit, events, nowMs)
 
     if (status !== 'running') {
       return reply.code(409).send({ code: 'not_running', message: 'الوحدة ليست قيد التشغيل' })
@@ -365,7 +352,7 @@ async function main() {
       where: { unitId, at: { gte: new Date(dayStart), lt: new Date(dayEnd) } },
       orderBy: { at: 'asc' },
     })
-    return computeDayState(authz.unit, freshEvents, startEvent?.startPhotoUrl ?? null, nowMs)
+    return buildUnitDayResponse(authz.unit, freshEvents, nowMs)
   })
 
   app.post('/units/:unitId/faults', async (request, reply) => {
@@ -373,23 +360,25 @@ async function main() {
     if (!auth) return reply.code(401).send({ code: 'unauthorized', message: 'الرجاء تسجيل الدخول' })
 
     const { unitId } = request.params as { unitId: string }
-        const authz = await authorizeUnit(auth, unitId, true)
+    const authz = await authorizeUnit(auth, unitId, true)
     if (!authz.ok) return reply.code(authz.status).send({ code: authz.code, message: authz.message })
 
     const body = reportFaultSchema.safeParse(request.body)
     if (!body.success) return reply.code(400).send({ code: 'invalid_request', message: 'بيانات العطل غير صحيحة' })
 
     const nowMs = Date.now()
-    const { dayStart, dayEnd } = sudanDayBounds(nowMs)
+    const { start: dayStart, end: dayEnd } = dayBoundsMs(sudanDayKey(nowMs))
     const events = await prisma.unitEvent.findMany({
       where: { unitId, at: { gte: new Date(dayStart), lt: new Date(dayEnd) } },
       orderBy: { at: 'asc' },
     })
-    const startEvent = events.find((event) => event.type === 'start')
-    const { status } = computeDayState(authz.unit, events, startEvent?.startPhotoUrl ?? null, nowMs)
+    const { status } = buildUnitDayResponse(authz.unit, events, nowMs)
 
     if (status === 'fault') {
       return reply.code(409).send({ code: 'fault_already_open', message: 'يوجد عطل مفتوح بالفعل' })
+    }
+    if (status === 'stood_down') {
+      return reply.code(409).send({ code: 'stood_down', message: 'الوحدة محددة كغير مطلوبة اليوم' })
     }
 
     const reporter = await prisma.user.findUnique({ where: { id: auth.sub } })
@@ -440,9 +429,80 @@ async function main() {
       where: { unitId, at: { gte: new Date(dayStart), lt: new Date(dayEnd) } },
       orderBy: { at: 'asc' },
     })
-    return computeDayState(authz.unit, freshEvents, startEvent?.startPhotoUrl ?? null, nowMs)
+    return buildUnitDayResponse(authz.unit, freshEvents, nowMs)
   })
 
+  app.post('/units/:unitId/stand-down', async (request, reply) => {
+    const auth = (await request.jwtVerify().catch(() => null)) as { sub: string; role: string } | null
+    if (!auth) return reply.code(401).send({ code: 'unauthorized', message: 'الرجاء تسجيل الدخول' })
+
+    const { unitId } = request.params as { unitId: string }
+    const unit = await prisma.unit.findUnique({ where: { id: unitId } })
+    if (!unit) return reply.code(404).send({ code: 'unit_not_found', message: 'الوحدة غير موجودة' })
+
+    const dbUser = await prisma.user.findUnique({ where: { id: auth.sub } })
+    const canManage =
+      (auth.role === 'supervisor' && dbUser?.departmentId === unit.departmentId) ||
+      auth.role === 'production_manager' ||
+      auth.role === 'factory_manager'
+    if (!canManage) return reply.code(403).send({ code: 'forbidden', message: 'هذا الإجراء لمشرف القسم فقط' })
+
+    const nowMs = Date.now()
+    const { start: dayStart, end: dayEnd } = dayBoundsMs(sudanDayKey(nowMs))
+    const events = await prisma.unitEvent.findMany({
+      where: { unitId, at: { gte: new Date(dayStart), lt: new Date(dayEnd) } },
+      orderBy: { at: 'asc' },
+    })
+    const { status } = buildUnitDayResponse(unit, events, nowMs)
+
+    if (status === 'running') return reply.code(409).send({ code: 'running', message: 'أوقف الوحدة أولاً' })
+    if (status === 'fault') return reply.code(409).send({ code: 'fault_open', message: 'أغلق العطل أولاً' })
+    if (status === 'stood_down') return reply.code(409).send({ code: 'already_stood_down', message: 'الوحدة محددة بالفعل' })
+
+    await prisma.unitEvent.create({ data: { unitId, type: 'stood_down', at: new Date(nowMs) } })
+
+    const freshEvents = await prisma.unitEvent.findMany({
+      where: { unitId, at: { gte: new Date(dayStart), lt: new Date(dayEnd) } },
+      orderBy: { at: 'asc' },
+    })
+    return buildUnitDayResponse(unit, freshEvents, nowMs)
+  })
+
+  app.post('/units/:unitId/reactivate', async (request, reply) => {
+    const auth = (await request.jwtVerify().catch(() => null)) as { sub: string; role: string } | null
+    if (!auth) return reply.code(401).send({ code: 'unauthorized', message: 'الرجاء تسجيل الدخول' })
+
+    const { unitId } = request.params as { unitId: string }
+    const unit = await prisma.unit.findUnique({ where: { id: unitId } })
+    if (!unit) return reply.code(404).send({ code: 'unit_not_found', message: 'الوحدة غير موجودة' })
+
+    const dbUser = await prisma.user.findUnique({ where: { id: auth.sub } })
+    const canManage =
+      (auth.role === 'supervisor' && dbUser?.departmentId === unit.departmentId) ||
+      auth.role === 'production_manager' ||
+      auth.role === 'factory_manager'
+    if (!canManage) return reply.code(403).send({ code: 'forbidden', message: 'هذا الإجراء لمشرف القسم فقط' })
+
+    const nowMs = Date.now()
+    const { start: dayStart, end: dayEnd } = dayBoundsMs(sudanDayKey(nowMs))
+    const events = await prisma.unitEvent.findMany({
+      where: { unitId, at: { gte: new Date(dayStart), lt: new Date(dayEnd) } },
+      orderBy: { at: 'asc' },
+    })
+    const { status } = buildUnitDayResponse(unit, events, nowMs)
+
+    if (status !== 'stood_down') {
+      return reply.code(409).send({ code: 'not_stood_down', message: 'الوحدة مش محددة كغير مطلوبة' })
+    }
+
+    await prisma.unitEvent.create({ data: { unitId, type: 'reactivated', at: new Date(nowMs) } })
+
+    const freshEvents = await prisma.unitEvent.findMany({
+      where: { unitId, at: { gte: new Date(dayStart), lt: new Date(dayEnd) } },
+      orderBy: { at: 'asc' },
+    })
+    return buildUnitDayResponse(unit, freshEvents, nowMs)
+  })
     app.get('/production/config', async (request, reply) => {
     const auth = (await request.jwtVerify().catch(() => null)) as { sub: string } | null
     if (!auth) return reply.code(401).send({ code: 'unauthorized', message: 'الرجاء تسجيل الدخول' })
@@ -691,13 +751,13 @@ async function main() {
     })
 
     // يُرجع الوحدة لحالتها الطبيعية لو كانت واقفة بسبب هذا العطل بالذات
-    const { dayStart, dayEnd } = sudanDayBounds(nowMs)
+      const { start: dayStart, end: dayEnd } = dayBoundsMs(sudanDayKey(nowMs))
     const dayEvents = await prisma.unitEvent.findMany({
       where: { unitId: fault.unitId, at: { gte: new Date(dayStart), lt: new Date(dayEnd) } },
       orderBy: { at: 'asc' },
     })
     const startEvent = dayEvents.find((event) => event.type === 'start')
-    const dayState = computeDayState(fault.unit, dayEvents, startEvent?.startPhotoUrl ?? null, nowMs)
+    const dayState = buildUnitDayResponse(fault.unit, dayEvents, nowMs)
     if (dayState.status === 'fault') {
       await prisma.unitEvent.create({ data: { unitId: fault.unitId, type: 'fault_resolved', at: new Date(nowMs) } })
     }

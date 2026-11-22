@@ -307,7 +307,7 @@ export type UnitEventCreateInput = {
 export type UnitEventUncheckedCreateInput = {
   id?: string
   unitId: string
-  type: $Enums.UnitEventType
+  type: $Enums.UnitEventType | stood_down
   at?: Date | string
   urgent?: boolean
   description?: string | null

@@ -63,6 +63,8 @@ enum UnitEventType {
   resume
   fault_reported
   fault_resolved
+  stood_down
+  reactivated
 }
 
 model UnitEvent {
