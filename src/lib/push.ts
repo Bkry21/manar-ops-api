@@ -21,20 +21,19 @@ export async function sendPush(token: string, title: string, body: string, link:
         body,
       },
       data: { link },
-      android: {
-        priority: 'high',
-        notification: {
-          channelId: 'default',
-          priority: 'max',
-          icon: 'ic_notification',
-          color: '#FDE74C',
-          defaultVibrateTimings: true,
-          defaultLightSettings: true,
-          notificationPriority: 'PRIORITY_MAX',
-          visibility: 'PUBLIC',
-          sound: 'default',
-        },
-      },
+android: {
+  priority: 'high',
+  notification: {
+    channelId: 'default',
+    priority: 'max',
+    icon: 'ic_notification',
+    color: '#FDE74C',
+    defaultVibrateTimings: true,
+    defaultLightSettings: true,
+    visibility: 'public',
+    sound: 'default',
+  },
+},
     })
   } catch (error) {
     console.error('push send failed', error)
