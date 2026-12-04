@@ -25,7 +25,9 @@ export const UnitEventType = {
   stop: 'stop',
   resume: 'resume',
   fault_reported: 'fault_reported',
-  fault_resolved: 'fault_resolved'
+  fault_resolved: 'fault_resolved',
+  stood_down: 'stood_down',
+  reactivated: 'reactivated'
 } as const
 
 export type UnitEventType = (typeof UnitEventType)[keyof typeof UnitEventType]

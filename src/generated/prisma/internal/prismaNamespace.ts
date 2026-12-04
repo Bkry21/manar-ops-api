@@ -1300,7 +1300,8 @@ export const UserScalarFieldEnum = {
   mustChangePassword: 'mustChangePassword',
   active: 'active',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  fcmToken: 'fcmToken'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]

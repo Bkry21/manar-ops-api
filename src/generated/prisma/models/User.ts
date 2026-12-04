@@ -35,6 +35,7 @@ export type UserMinAggregateOutputType = {
   active: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
+  fcmToken: string | null
 }
 
 export type UserMaxAggregateOutputType = {
@@ -48,6 +49,7 @@ export type UserMaxAggregateOutputType = {
   active: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
+  fcmToken: string | null
 }
 
 export type UserCountAggregateOutputType = {
@@ -61,6 +63,7 @@ export type UserCountAggregateOutputType = {
   active: number
   createdAt: number
   updatedAt: number
+  fcmToken: number
   _all: number
 }
 
@@ -76,6 +79,7 @@ export type UserMinAggregateInputType = {
   active?: true
   createdAt?: true
   updatedAt?: true
+  fcmToken?: true
 }
 
 export type UserMaxAggregateInputType = {
@@ -89,6 +93,7 @@ export type UserMaxAggregateInputType = {
   active?: true
   createdAt?: true
   updatedAt?: true
+  fcmToken?: true
 }
 
 export type UserCountAggregateInputType = {
@@ -102,6 +107,7 @@ export type UserCountAggregateInputType = {
   active?: true
   createdAt?: true
   updatedAt?: true
+  fcmToken?: true
   _all?: true
 }
 
@@ -188,6 +194,7 @@ export type UserGroupByOutputType = {
   active: boolean
   createdAt: Date
   updatedAt: Date
+  fcmToken: string | null
   _count: UserCountAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
@@ -222,6 +229,7 @@ export type UserWhereInput = {
   active?: Prisma.BoolFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  fcmToken?: Prisma.StringNullableFilter<"User"> | string | null
   department?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
   units?: Prisma.UnitListRelationFilter
   unitEvents?: Prisma.UnitEventListRelationFilter
@@ -240,6 +248,7 @@ export type UserOrderByWithRelationInput = {
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  fcmToken?: Prisma.SortOrderInput | Prisma.SortOrder
   department?: Prisma.DepartmentOrderByWithRelationInput
   units?: Prisma.UnitOrderByRelationAggregateInput
   unitEvents?: Prisma.UnitEventOrderByRelationAggregateInput
@@ -261,6 +270,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   active?: Prisma.BoolFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  fcmToken?: Prisma.StringNullableFilter<"User"> | string | null
   department?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
   units?: Prisma.UnitListRelationFilter
   unitEvents?: Prisma.UnitEventListRelationFilter
@@ -279,6 +289,7 @@ export type UserOrderByWithAggregationInput = {
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  fcmToken?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
@@ -298,6 +309,7 @@ export type UserScalarWhereWithAggregatesInput = {
   active?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
+  fcmToken?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
 }
 
 export type UserCreateInput = {
@@ -310,6 +322,7 @@ export type UserCreateInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  fcmToken?: string | null
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   units?: Prisma.UnitCreateNestedManyWithoutOperatorsInput
   unitEvents?: Prisma.UnitEventCreateNestedManyWithoutReportedByInput
@@ -328,6 +341,7 @@ export type UserUncheckedCreateInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  fcmToken?: string | null
   units?: Prisma.UnitUncheckedCreateNestedManyWithoutOperatorsInput
   unitEvents?: Prisma.UnitEventUncheckedCreateNestedManyWithoutReportedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -344,6 +358,7 @@ export type UserUpdateInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
   units?: Prisma.UnitUpdateManyWithoutOperatorsNestedInput
   unitEvents?: Prisma.UnitEventUpdateManyWithoutReportedByNestedInput
@@ -362,6 +377,7 @@ export type UserUncheckedUpdateInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   units?: Prisma.UnitUncheckedUpdateManyWithoutOperatorsNestedInput
   unitEvents?: Prisma.UnitEventUncheckedUpdateManyWithoutReportedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -379,6 +395,7 @@ export type UserCreateManyInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  fcmToken?: string | null
 }
 
 export type UserUpdateManyMutationInput = {
@@ -391,6 +408,7 @@ export type UserUpdateManyMutationInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserUncheckedUpdateManyInput = {
@@ -404,6 +422,7 @@ export type UserUncheckedUpdateManyInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserListRelationFilter = {
@@ -427,6 +446,7 @@ export type UserCountOrderByAggregateInput = {
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  fcmToken?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -440,6 +460,7 @@ export type UserMaxOrderByAggregateInput = {
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  fcmToken?: Prisma.SortOrder
 }
 
 export type UserMinOrderByAggregateInput = {
@@ -453,6 +474,7 @@ export type UserMinOrderByAggregateInput = {
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  fcmToken?: Prisma.SortOrder
 }
 
 export type UserNullableScalarRelationFilter = {
@@ -607,6 +629,7 @@ export type UserCreateWithoutDepartmentInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  fcmToken?: string | null
   units?: Prisma.UnitCreateNestedManyWithoutOperatorsInput
   unitEvents?: Prisma.UnitEventCreateNestedManyWithoutReportedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -623,6 +646,7 @@ export type UserUncheckedCreateWithoutDepartmentInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  fcmToken?: string | null
   units?: Prisma.UnitUncheckedCreateNestedManyWithoutOperatorsInput
   unitEvents?: Prisma.UnitEventUncheckedCreateNestedManyWithoutReportedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -669,6 +693,7 @@ export type UserScalarWhereInput = {
   active?: Prisma.BoolFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  fcmToken?: Prisma.StringNullableFilter<"User"> | string | null
 }
 
 export type UserCreateWithoutUnitsInput = {
@@ -681,6 +706,7 @@ export type UserCreateWithoutUnitsInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  fcmToken?: string | null
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   unitEvents?: Prisma.UnitEventCreateNestedManyWithoutReportedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -698,6 +724,7 @@ export type UserUncheckedCreateWithoutUnitsInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  fcmToken?: string | null
   unitEvents?: Prisma.UnitEventUncheckedCreateNestedManyWithoutReportedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
@@ -734,6 +761,7 @@ export type UserCreateWithoutUnitEventsInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  fcmToken?: string | null
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   units?: Prisma.UnitCreateNestedManyWithoutOperatorsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -751,6 +779,7 @@ export type UserUncheckedCreateWithoutUnitEventsInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  fcmToken?: string | null
   units?: Prisma.UnitUncheckedCreateNestedManyWithoutOperatorsInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
@@ -782,6 +811,7 @@ export type UserUpdateWithoutUnitEventsInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
   units?: Prisma.UnitUpdateManyWithoutOperatorsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -799,6 +829,7 @@ export type UserUncheckedUpdateWithoutUnitEventsInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   units?: Prisma.UnitUncheckedUpdateManyWithoutOperatorsNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
@@ -814,6 +845,7 @@ export type UserCreateWithoutNotificationsInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  fcmToken?: string | null
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   units?: Prisma.UnitCreateNestedManyWithoutOperatorsInput
   unitEvents?: Prisma.UnitEventCreateNestedManyWithoutReportedByInput
@@ -831,6 +863,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  fcmToken?: string | null
   units?: Prisma.UnitUncheckedCreateNestedManyWithoutOperatorsInput
   unitEvents?: Prisma.UnitEventUncheckedCreateNestedManyWithoutReportedByInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
@@ -862,6 +895,7 @@ export type UserUpdateWithoutNotificationsInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
   units?: Prisma.UnitUpdateManyWithoutOperatorsNestedInput
   unitEvents?: Prisma.UnitEventUpdateManyWithoutReportedByNestedInput
@@ -879,6 +913,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   units?: Prisma.UnitUncheckedUpdateManyWithoutOperatorsNestedInput
   unitEvents?: Prisma.UnitEventUncheckedUpdateManyWithoutReportedByNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
@@ -894,6 +929,7 @@ export type UserCreateWithoutNotificationPreferencesInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  fcmToken?: string | null
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   units?: Prisma.UnitCreateNestedManyWithoutOperatorsInput
   unitEvents?: Prisma.UnitEventCreateNestedManyWithoutReportedByInput
@@ -911,6 +947,7 @@ export type UserUncheckedCreateWithoutNotificationPreferencesInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  fcmToken?: string | null
   units?: Prisma.UnitUncheckedCreateNestedManyWithoutOperatorsInput
   unitEvents?: Prisma.UnitEventUncheckedCreateNestedManyWithoutReportedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -942,6 +979,7 @@ export type UserUpdateWithoutNotificationPreferencesInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
   units?: Prisma.UnitUpdateManyWithoutOperatorsNestedInput
   unitEvents?: Prisma.UnitEventUpdateManyWithoutReportedByNestedInput
@@ -959,6 +997,7 @@ export type UserUncheckedUpdateWithoutNotificationPreferencesInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   units?: Prisma.UnitUncheckedUpdateManyWithoutOperatorsNestedInput
   unitEvents?: Prisma.UnitEventUncheckedUpdateManyWithoutReportedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -974,6 +1013,7 @@ export type UserCreateManyDepartmentInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  fcmToken?: string | null
 }
 
 export type UserUpdateWithoutDepartmentInput = {
@@ -986,6 +1026,7 @@ export type UserUpdateWithoutDepartmentInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   units?: Prisma.UnitUpdateManyWithoutOperatorsNestedInput
   unitEvents?: Prisma.UnitEventUpdateManyWithoutReportedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -1002,6 +1043,7 @@ export type UserUncheckedUpdateWithoutDepartmentInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   units?: Prisma.UnitUncheckedUpdateManyWithoutOperatorsNestedInput
   unitEvents?: Prisma.UnitEventUncheckedUpdateManyWithoutReportedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1018,6 +1060,7 @@ export type UserUncheckedUpdateManyWithoutDepartmentInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserUpdateWithoutUnitsInput = {
@@ -1030,6 +1073,7 @@ export type UserUpdateWithoutUnitsInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
   unitEvents?: Prisma.UnitEventUpdateManyWithoutReportedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -1047,6 +1091,7 @@ export type UserUncheckedUpdateWithoutUnitsInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unitEvents?: Prisma.UnitEventUncheckedUpdateManyWithoutReportedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
@@ -1063,6 +1108,7 @@ export type UserUncheckedUpdateManyWithoutUnitsInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1134,6 +1180,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  fcmToken?: boolean
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
   units?: boolean | Prisma.User$unitsArgs<ExtArgs>
   unitEvents?: boolean | Prisma.User$unitEventsArgs<ExtArgs>
@@ -1153,6 +1200,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  fcmToken?: boolean
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1167,6 +1215,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  fcmToken?: boolean
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1181,9 +1230,10 @@ export type UserSelectScalar = {
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  fcmToken?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "passwordHash" | "fullName" | "role" | "departmentId" | "mustChangePassword" | "active" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "passwordHash" | "fullName" | "role" | "departmentId" | "mustChangePassword" | "active" | "createdAt" | "updatedAt" | "fcmToken", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
   units?: boolean | Prisma.User$unitsArgs<ExtArgs>
@@ -1219,6 +1269,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     active: boolean
     createdAt: Date
     updatedAt: Date
+    fcmToken: string | null
   }, ExtArgs["result"]["user"]>
   composites: {}
 }
@@ -1657,6 +1708,7 @@ export interface UserFieldRefs {
   readonly active: Prisma.FieldRef<"User", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly fcmToken: Prisma.FieldRef<"User", 'String'>
 }
     
 
